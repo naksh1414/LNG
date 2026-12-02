@@ -31,5 +31,6 @@ export const site = {
     { label: 'About', href: '/about' },
     { label: 'For schools', href: econtentUrl, external: true },
     { label: 'Contact', href: '/contact' },
+    { label: 'Scan QR', href: '/scan' },
   ],
 }
