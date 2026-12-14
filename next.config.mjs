@@ -1,5 +1,6 @@
 // Uploaded covers are served from R2 (R2_PUBLIC_URL); the old Vercel Blob host stays allowed until stored cover URLs are migrated.
-const r2Host = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL).hostname : ''
+// Defaults to the production media domain so the build does not depend on R2_PUBLIC_URL being set.
+const r2Host = new URL(process.env.R2_PUBLIC_URL || 'https://media.learnngrow.co.in').hostname
 const isProd = process.env.NODE_ENV === 'production'
 
 // Inline scripts and styles are needed by Next itself (no nonce set up), so those stay 'unsafe-inline'.
