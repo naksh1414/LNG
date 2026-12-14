@@ -1,4 +1,4 @@
-// Uploaded covers are served from R2 (R2_PUBLIC_URL); the old Vercel Blob host stays allowed until stored cover URLs are migrated.
+// Uploaded covers are served from R2 (R2_PUBLIC_URL).
 // Defaults to the production media domain so the build does not depend on R2_PUBLIC_URL being set.
 const r2Host = new URL(process.env.R2_PUBLIC_URL || 'https://media.learnngrow.co.in').hostname
 const isProd = process.env.NODE_ENV === 'production'
@@ -9,7 +9,7 @@ const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com ${r2Host ? `https://${r2Host}` : ''}",
+  `img-src 'self' data: blob: ${r2Host ? `https://${r2Host}` : ''}`,
   "font-src 'self' data:",
   "connect-src 'self'",
   "object-src 'none'",
@@ -58,7 +58,6 @@ const nextConfig = {
   },
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
       ...(r2Host ? [{ protocol: 'https', hostname: r2Host }] : []),
     ],
     // Few sizes: short srcset lists (smaller HTML) and fewer resized copies to build and cache.
