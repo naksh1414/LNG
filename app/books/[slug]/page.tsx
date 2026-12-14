@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { Breadcrumb } from '@/components/catalog/breadcrumb'
@@ -9,6 +10,7 @@ import { EnquireButton } from '@/components/enquire-button'
 import { ageLabel } from '@/lib/books/format'
 import { seriesName } from '@/lib/books/hierarchy'
 import { slugify } from '@/lib/books/format'
+import { findFlipbooks } from '@/lib/flipbooks/find'
 import { getPublishedBookBySlug as fetchBook } from '@/lib/books/repo'
 
 // Needs a live database, so it renders per request; the build must not require MONGODB_URI.
@@ -85,6 +87,14 @@ export default async function BookPage({ params }: Props) {
                 ),
               )}
             </dl>
+            {findFlipbooks(book.title).length > 0 && (
+              <Link
+                href={`/read?q=${encodeURIComponent(book.title)}`}
+                className="mt-8 inline-block rounded-lg border-2 border-foreground px-6 py-3 font-semibold hover:bg-foreground hover:text-background"
+              >
+                Read online
+              </Link>
+            )}
             <EnquireButton book={{ id: book.id, title: book.title }} />
           </div>
         </div>

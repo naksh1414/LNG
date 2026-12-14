@@ -12,7 +12,7 @@ pnpm dev
 
 ## Environment variables
 
-See `.env.example`: `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BLOB_READ_WRITE_TOKEN`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CONTACT_EMAIL`.
+See `.env.example`: `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CONTACT_EMAIL`.
 
 ## Scripts
 
@@ -44,7 +44,7 @@ docker compose --profile tools run --rm tools pnpm seed-admin   # first admin on
 ```
 
 - App on `PORT` (default 3000); `GET /api/health` checks the database. Put a TLS reverse proxy (Caddy, nginx, a platform load balancer) in front; it must pass the `Host` header.
-- Uploads go to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, else to the `uploads` volume.
+- Uploads go to Vercel Blob when `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` is set, else to the `uploads` volume.
 - `NEXT_PUBLIC_*` values are baked in at build: rebuild after changing them.
 - Mongo is not published to the host. Back up the `mongo-data` and `uploads` volumes.
 - Image only (no compose): `docker build -t lng .`, then run with `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET`.
