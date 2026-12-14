@@ -6,11 +6,10 @@ export const site = {
   name: 'Learn N Grow',
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER as string | undefined,
   // Shown on the contact page; a blank value hides its row. directionsUrl is a Google Maps share link.
-  // Sample values: replace before launch.
   contact: {
-    phone: '+91 98765 43210',
-    address: '12 Example Street, Sample Nagar\nNew Delhi 110001',
-    directionsUrl: 'https://maps.google.com/?q=New+Delhi',
+    phone: '+91 94586 57986',
+    address: '8 Sports Complex Enclave, Delhi Road\nMeerut 250002',
+    directionsUrl: 'https://maps.google.com/?q=8+Sports+Complex+Enclave+Delhi+Road+Meerut+250002',
   },
   // Link to the Learn N Grow app (Play Store or website). Empty hides the app button on the home page.
   app: { url: 'https://play.google.com/store/apps/details?id=vk.apps.lng' },
