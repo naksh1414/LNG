@@ -6,7 +6,7 @@ import { signInAs } from '@/tests/admin-session'
 import { POST } from './route'
 
 const put = vi.hoisted(() => vi.fn())
-vi.mock('@vercel/blob', () => ({ put }))
+vi.mock('@/lib/uploads/r2', async (orig) => ({ ...(await orig<typeof import('@/lib/uploads/r2')>()), putObject: put }))
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
 let cookie: string
@@ -24,9 +24,9 @@ afterAll(async () => {
   await server.stop()
 })
 beforeEach(() => {
-  vi.stubEnv('BLOB_READ_WRITE_TOKEN', 'blob-token')
+  for (const [k, v] of Object.entries({ R2_ACCOUNT_ID: 'acct', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: 'secret', R2_BUCKET: 'lng', R2_PUBLIC_URL: 'https://cdn.test/' })) vi.stubEnv(k, v)
   put.mockReset()
-  put.mockImplementation(async (path: string) => ({ url: `https://store.public.blob.vercel-storage.com/${path}` }))
+  put.mockImplementation(async (_cfg: unknown, key: string) => `https://cdn.test/${key}`)
 })
 afterEach(() => vi.unstubAllEnvs())
 
@@ -42,7 +42,7 @@ describe('POST /api/admin/upload', () => {
     expect(put).not.toHaveBeenCalled()
   })
 
-  it('rejects a disallowed type with 400 and never calls Blob', async () => {
+  it('rejects a disallowed type with 400 and never calls R2', async () => {
     const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>')
     for (const [bytes, type] of [[svg, 'image/svg+xml'], [svg, 'image/png'], [PNG, 'image/gif']] as const) {
       const res = await upload(bytes, type, 'cover.png')
@@ -55,17 +55,18 @@ describe('POST /api/admin/upload', () => {
   it('stores an allowed image and returns its url', async () => {
     const res = await upload(PNG, 'image/png', '../../cover.php.png')
     expect(res.status).toBe(200)
-    const [path, , options] = put.mock.calls[0]
-    expect(path).toMatch(/^covers\/[0-9a-f-]{36}\.png$/)
-    expect(options).toMatchObject({ access: 'public', contentType: 'image/png', token: 'blob-token' })
-    expect(await res.json()).toEqual({ url: `https://store.public.blob.vercel-storage.com/${path}` })
+    const [cfg, key, , contentType] = put.mock.calls[0]
+    expect(key).toMatch(/^covers\/[0-9a-f-]{36}\.png$/)
+    expect(cfg).toMatchObject({ bucket: 'lng', publicUrl: 'https://cdn.test' })
+    expect(contentType).toBe('image/png')
+    expect(await res.json()).toEqual({ url: `https://cdn.test/${key}` })
   })
 
-  it('returns 503 with a clear message when the Blob token is missing', async () => {
-    vi.stubEnv('BLOB_READ_WRITE_TOKEN', '')
+  it('returns 503 with a clear message when R2 settings are missing', async () => {
+    vi.stubEnv('R2_BUCKET', '')
     const res = await upload(PNG, 'image/png', 'a.png')
     expect(res.status).toBe(503)
-    expect((await res.json()).error).toMatch(/BLOB_READ_WRITE_TOKEN/)
+    expect((await res.json()).error).toMatch(/R2_/)
     expect(put).not.toHaveBeenCalled()
   })
 
